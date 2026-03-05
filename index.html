@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Women's Day E-Card | Raaga Club</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box;}
+
+body{
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background: radial-gradient(circle at top, #8b0000, #3b0000);
+  font-family:'Inter',sans-serif;
+  padding:20px;
+}
+
+.container{
+  width:100%;
+  max-width:480px;
+  text-align:center;
+  animation:fadeIn 1.2s ease-in-out;
+}
+
+h1{
+  font-family:'Playfair Display',serif;
+  color:#ffffff;
+  margin-bottom:25px;
+  font-size:30px;
+  letter-spacing:1px;
+}
+
+.form-box{
+  background:rgba(255,255,255,0.08);
+  backdrop-filter:blur(10px);
+  padding:28px;
+  border-radius:28px;
+  box-shadow:0 35px 70px rgba(0,0,0,0.45);
+}
+
+input,select{
+  width:100%;
+  padding:14px;
+  margin-bottom:15px;
+  border-radius:14px;
+  border:none;
+  font-size:14px;
+}
+
+button{
+  width:100%;
+  padding:15px;
+  border-radius:22px;
+  border:none;
+  background:#ffffff;
+  color:#8b0000;
+  font-weight:600;
+  font-size:15px;
+  cursor:pointer;
+  transition:transform 0.3s ease;
+}
+
+button:hover{ transform:scale(1.05); }
+
+.footer{
+  margin-top:20px;
+  font-size:18px;
+  color:#ffffff;
+}
+
+.tagline{
+  margin-top:6px;
+  font-size:14px;
+  font-style:italic;
+  color:#f5dcdc;
+}
+
+canvas{display:none;}
+
+@keyframes fadeIn{
+  from{opacity:0;transform:translateY(20px);}
+  to{opacity:1;transform:translateY(0);}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>Women's Day E-Card</h1>
+
+  <div class="form-box">
+    <input id="nameInput" placeholder="Her beautiful name">
+
+    <select id="roleSelect">
+      <option value="">Who is she to you?</option>
+      <option value="mother">Mother</option>
+      <option value="friend">Friend</option>
+      <option value="sister">Sister</option>
+      <option value="wife">Wife</option>
+      <option value="daughter">Daughter</option>
+      <option value="grandmother">Grandmother</option>
+      <option value="teacher">Teacher</option>
+    </select>
+
+    <button onclick="generateAndShare()">Generate & Share</button>
+  </div>
+
+  <div class="footer">
+    — Raaga Club  
+    <div class="tagline">
+      for the women who turn life into poetry ♥
+    </div>
+  </div>
+</div>
+
+<canvas id="ecardCanvas" width="1080" height="1500"></canvas>
+
+<script>
+
+const messages = {
+
+mother:`You are the silent strength behind every dream I dared to chase.
+In your sacrifices, I found courage. In your love, I found home.
+You carried burdens so I could walk lighter through life,
+turning your struggles into stepping stones for my future.
+You gave without counting, loved without conditions,
+and believed in me even when I doubted myself.
+Today, I celebrate not just a mother —
+but my greatest blessing, my forever safe place,
+and the heart that shaped who I am.`,
+
+friend:`You walked into my life and turned ordinary days into stories worth remembering.
+In my chaos, you were calm. In my doubts, you were belief.
+You listened without judgment and stayed without conditions.
+Through laughter, tears, and countless late conversations,
+you proved that friendship is one of life’s purest gifts.
+You remind me that I am never alone.
+Today, I celebrate the rare, powerful magic of having you by my side.`,
+
+sister:`You are my childhood wrapped in laughter, secrets, and shared dreams.
+Through every fight and every victory, you stood beside me.
+You know my flaws, my fears, and my unfinished thoughts —
+and you love me anyway.
+With you, I learned loyalty, resilience, and unconditional support.
+No matter where life takes us,
+our bond remains fierce, protective, and eternal.
+Today, I celebrate the unbreakable sisterhood we share.`,
+
+wife:`You are not just my partner, but my peace and my strength.
+You build love in the smallest gestures
+and courage in the quietest moments.
+Because of you, life feels warmer, brighter, and more meaningful.
+You walk beside me — never behind, never ahead —
+but hand in hand through every season.
+Your grace inspires me, your strength humbles me.
+Today, I celebrate the extraordinary woman
+who makes every chapter of life worth living.`,
+
+daughter:`You are a fearless spark of light in this world.
+Your dreams are powerful, your voice is important,
+and your heart carries kindness beyond measure.
+Never shrink yourself to fit into someone else’s comfort.
+You were born to lead, to shine, and to inspire.
+May you always believe in your brilliance,
+even when the world feels loud.
+Today, I celebrate the incredible woman you are becoming —
+bold, brilliant, and beautifully unstoppable.`,
+
+grandmother:`You are the wisdom that quietly holds generations together.
+Your stories carry strength, patience, and timeless love.
+In your presence, everything feels steady and safe.
+You taught us resilience through example
+and compassion through action.
+Your hands built memories,
+your heart built a family.
+Today, I celebrate the beautiful legacy you continue to create —
+a legacy of grace, warmth, and unwavering strength.`,
+
+teacher:`You do more than teach lessons — you shape lives.
+In your patience, we find confidence.
+In your guidance, we discover direction.
+You see potential before we see it in ourselves.
+You correct with kindness and inspire with strength.
+Because of you, dreams feel possible.
+Today, I celebrate not just an educator —
+but a mentor, a guide, and a woman who changes the world quietly, one student at a time.`
+
+};
+
+async function generateAndShare(){
+
+const name=document.getElementById("nameInput").value||"";
+const role=document.getElementById("roleSelect").value;
+if(!role){alert("Please select a role");return;}
+
+const canvas=document.getElementById("ecardCanvas");
+const ctx=canvas.getContext("2d");
+
+ctx.fillStyle="#ffffff";
+ctx.fillRect(0,0,1080,1500);
+
+/* Floral Background */
+function drawFlower(x,y,size,opacity){
+ctx.beginPath();
+for(let i=0;i<6;i++){
+ctx.ellipse(x,y,size,size*0.5,(Math.PI/3)*i,0,2*Math.PI);
+}
+ctx.fillStyle=`rgba(139,0,0,${opacity})`;
+ctx.fill();
+}
+
+for(let i=0;i<35;i++){
+drawFlower(Math.random()*380,Math.random()*380,Math.random()*50+20,0.08);
+drawFlower(700+Math.random()*380,1100+Math.random()*380,Math.random()*50+20,0.08);
+}
+
+/* Border */
+ctx.strokeStyle="#8b0000";
+ctx.lineWidth=4;
+ctx.strokeRect(120,120,840,1260);
+
+/* Title */
+ctx.fillStyle="#8b0000";
+ctx.textAlign="center";
+ctx.font="bold 72px Playfair Display";
+ctx.fillText("Happy Women's Day",540,260);
+
+/* Name */
+ctx.font="52px Playfair Display";
+ctx.fillText("Dear "+name+",",540,360);
+
+/* Message */
+ctx.font="36px Inter";
+wrapText(ctx,messages[role],540,470,720,55);
+
+/* Footer */
+ctx.font="36px Playfair Display";
+ctx.fillText("— Raaga Club",540,1300);
+
+canvas.toBlob(async function(blob){
+const file=new File([blob],"Womens-Day-Ecard.png",{type:"image/png"});
+if(navigator.share){
+try{
+await navigator.share({files:[file],title:"Happy Women's Day"});
+}catch(err){}
+}else{
+const link=document.createElement('a');
+link.download="Womens-Day-Ecard.png";
+link.href=canvas.toDataURL();
+link.click();
+}
+});
+}
+
+function wrapText(ctx,text,x,y,maxWidth,lineHeight){
+const words=text.split(' ');
+let line='';
+for(let n=0;n<words.length;n++){
+const testLine=line+words[n]+' ';
+const metrics=ctx.measureText(testLine);
+if(metrics.width>maxWidth&&n>0){
+ctx.fillText(line,x,y);
+line=words[n]+' ';
+y+=lineHeight;
+}else{
+line=testLine;
+}
+}
+ctx.fillText(line,x,y);
+}
+
+</script>
+
+</body>
+</html>
